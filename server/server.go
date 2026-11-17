@@ -20,25 +20,7 @@ func createServer() (net.Listener, error) {
 	
 }
 
-func RunServer(){
-	server, err := createServer()
-
-
-	if err != nil { //some error occured. createServer logs the error
-		return
-	}
-
-	defer server.Close()
-
-	go func (){
-		conn, err := server.Accept()
-
-		if err != nil {
-			log.Fatalf("Failed to accept connection: %v", err)
-			return 
-		}
-
-		go func (c net.Conn){
+func handleConnection(c net.Conn){
 			defer c.Close()
 			buf := make([]byte, 1024)
 
@@ -55,7 +37,27 @@ func RunServer(){
 
 				fmt.Printf("Recived data from connection: %q", buf[:n])		
 			}
-		}(conn)
-	}()
+		}
+
+func RunServer(){
+	server, err := createServer()
+
+
+	if err != nil { //some error occured. createServer logs the error
+		return
+	}
+
+	defer server.Close()
+
+	for {
+		conn, err := server.Accept()
+
+		if err != nil {
+			log.Fatalf("Failed to accept connection: %v", err)
+			return 
+		}
+
+		go handleConnection(conn)
+	}
 	
 }
