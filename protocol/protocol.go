@@ -148,7 +148,7 @@ func readType(r io.Reader)(uint8, error){
 }
 
 
-func decode(r io.Reader) (Payload, error) {
+func Decode(r io.Reader) (Payload, error) {
 	typ, err := readType(r)
 
 	if err != nil {

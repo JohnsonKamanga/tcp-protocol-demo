@@ -4,7 +4,7 @@ import (
 	"net"
 	"log"
 	"fmt"
-	"bytes"
+	"application-protocol/protocol"
 )
 
 
@@ -22,30 +22,25 @@ func RunClient(){
 		
 	}
 
-	go func (){
-
-		go func (c net.Conn){
+		func (c net.Conn){
 			defer c.Close()
-			payload := bytes.Repeat([]byte{0x41}, 1024)
+			payload := protocol.Binary("Hello world, this is a binary\n")
+			
+			_, err := payload.WriteTo(c)
 
-			for {
-				n, err := c.Write(payload)
-
-				if err != nil {
-					nErr, ok := err.(net.Error)
-					if ok && !nErr.Timeout() {
-						log.Fatalf("Timeout when sending data: %v", err)
-					} else {
-						log.Fatalf("An error occured when sending data: %v", err)
-					}
-
-					return
+			if err != nil {
+				nErr, ok := err.(net.Error)
+				if ok && !nErr.Timeout() {
+					log.Fatalf("Timeout when sending data: %v", err)
+				} else {
+					log.Fatalf("An error occured when sending data: %v", err)
 				}
 
-				fmt.Printf("Sent data to localhost:8090: %q", payload[:n])		
+				return
 			}
-		}(dialer)
-	}()
 
+			fmt.Print("Sent data to localhost:8090: ", payload)		
+			
+		}(dialer)
 	
 }

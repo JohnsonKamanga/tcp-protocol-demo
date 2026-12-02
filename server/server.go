@@ -5,6 +5,7 @@ import (
 	"log"
 	"io"
 	"fmt"
+	"application-protocol/protocol"
 )
 
 func createServer() (net.Listener, error) {
@@ -22,10 +23,9 @@ func createServer() (net.Listener, error) {
 
 func handleConnection(c net.Conn){
 			defer c.Close()
-			buf := make([]byte, 1024)
-
+			
 			for {
-				n, err := c.Read(buf)
+				payload, err := protocol.Decode(c)
 
 				if err != nil {
 					if err != io.EOF {
@@ -35,7 +35,7 @@ func handleConnection(c net.Conn){
 					return
 				}
 
-				fmt.Printf("Recived data from connection: %q", buf[:n])		
+				fmt.Print("Recived data from connection: ", payload)		
 			}
 		}
 
